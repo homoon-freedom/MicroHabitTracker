@@ -54,7 +54,7 @@
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen p-2 md:p-8">
+<body class="text-slate-800 antialiased min-h-screen p-2 md:p-6 lg:p-8">
 
     <div class="max-w-7xl mx-auto">
         <header class="mb-4 text-center md:text-left flex flex-col md:flex-row md:items-center justify-between">
@@ -92,6 +92,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 transition-all duration-300">
             
+            <!-- 습관 관리(설정) 영역 -->
             <div id="col-manager" class="hidden lg:col-span-12 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex-col h-auto max-h-[1200px] transition-all duration-300">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-6 shrink-0">
                     <h2 class="text-base font-semibold text-slate-800 flex items-center gap-2">
@@ -107,8 +108,8 @@
                     </div>
                 </div>
                 
-                <div class="flex flex-col lg:flex-row gap-6 h-full min-h-0">
-                    <div class="lg:w-[45%] bg-slate-50 p-4 rounded-xl border border-slate-100 shrink-0 h-fit">
+                <div class="flex flex-col md:flex-row gap-6 h-full min-h-0">
+                    <div class="md:w-[45%] bg-slate-50 p-4 rounded-xl border border-slate-100 shrink-0 h-fit">
                         <div class="flex flex-col gap-3">
                             <!-- 시간대 -->
                             <div class="flex gap-2">
@@ -116,7 +117,7 @@
                                 </select>
                             </div>
                             
-                            <!-- 일반 습관 주기 패널 (버튼형 UI) -->
+                            <!-- 일반 습관 주기 패널 -->
                             <div id="standard-freq-panel" class="flex flex-col gap-2 p-3 bg-white border border-slate-200 rounded-lg text-sm shadow-sm">
                                 <span class="text-xs font-bold text-slate-500">습관 주기 (중복 선택 가능)</span>
                                 <div class="flex flex-wrap items-center gap-2">
@@ -217,133 +218,135 @@
                 </div>
             </div>
 
-            <div id="col-tracking" class="lg:col-span-12 max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden transition-all duration-300">
+            <!-- 메인 트래킹 영역: 모바일은 세로 1열(상단-일정-하단), 태블릿(md 이상)은 좌측 5칸(상단+하단) / 우측 7칸(등록된 일정) -->
+            <div id="col-tracking" class="lg:col-span-12 max-w-3xl md:max-w-none w-full mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col md:grid md:grid-cols-12 md:grid-rows-[auto_1fr] overflow-hidden transition-all duration-300">
                 
-                <div class="flex flex-col h-fit">
-                    <div class="p-6 bg-slate-50 border-b border-slate-100 shrink-0">
-                        <div class="flex items-center justify-between mb-2 gap-2">
-                            <h2 class="text-lg font-medium text-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0">
-                                <i class="fas fa-tasks text-blue-500"></i>
-                                <span id="selected-date-title"></span>
-                            </h2>
-                            
-                            <div class="flex items-center gap-3 shrink-0">
-                                <p class="text-base font-medium text-slate-500 whitespace-nowrap" id="daily-progress-text">(달성률:0%)</p>
-                                <!-- 메모 버튼 -->
-                                <button onclick="openQuickMemoModal()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg text-sm font-medium transition flex items-center gap-1.5 border border-indigo-100 shadow-sm">
-                                    <i class="fas fa-pen-to-square"></i>메모
-                                </button>
-                            </div>
-                        </div>
+                <!-- 1. 상단 영역 (날짜, 달성률, 메모버튼, 오늘의 글귀, 연습서) -> 모바일: 1번째 / 태블릿: 좌측 상단 -->
+                <div class="p-6 md:p-5 lg:p-6 bg-slate-50 border-b border-slate-100 shrink-0 md:col-span-5 md:col-start-1 md:row-start-1 md:border-r md:border-slate-200/80">
+                    <div class="flex flex-wrap items-center justify-between mb-2 gap-2">
+                        <h2 class="text-lg font-medium text-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0">
+                            <i class="fas fa-tasks text-blue-500"></i>
+                            <span id="selected-date-title"></span>
+                        </h2>
                         
-                        <!-- 오늘의 글귀 -->
-                        <div class="mt-4">
-                            <div class="flex items-center justify-between mb-1.5 px-0">
-                                <label class="block text-sm font-bold text-slate-500"><i class="fas fa-quote-left text-slate-300 mr-1"></i>오늘 아침, 힘이 되는 글귀</label>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="openHistoryListModal('quote')" class="text-sm text-emerald-500 hover:text-emerald-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
-                                    <button id="quote-edit-btn" onclick="toggleQuoteEdit(true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
-                                </div>
-                            </div>
-                            <div id="quote-read-mode" class="w-full px-0 py-1 text-sm text-emerald-600 font-medium transition min-h-[3rem] whitespace-pre-wrap leading-relaxed"></div>
-                            <div id="quote-edit-mode" class="hidden mt-2">
-                                <textarea id="daily-quote-textarea" rows="4" placeholder="오늘 하루 나에게 힘이 되는 한마디를 적어보세요." class="w-full px-0 py-2 bg-transparent border-0 border-b border-slate-300 rounded-none text-base focus:outline-none focus:border-blue-500 focus:ring-0 transition resize-none text-slate-700" oninput="autoResize(this)"></textarea>
-                                <div class="flex justify-end gap-2 mt-2">
-                                    <button onclick="toggleQuoteEdit(false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition text-sm font-medium">취소</button>
-                                    <button onclick="saveQuoteInline()" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition text-sm font-medium">저장</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 🌟 연습서 -->
-                        <div class="mt-6 border-t border-slate-200 pt-4">
-                            <div class="flex items-center justify-between mb-1.5 px-0">
-                                <label class="block text-sm font-bold text-slate-500"><i class="fas fa-book-open text-slate-300 mr-1"></i>연습서</label>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="openHistoryListModal('workbook')" class="text-sm text-teal-500 hover:text-teal-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
-                                    <button id="workbook-edit-btn" onclick="toggleInlineEdit('workbook', true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
-                                </div>
-                            </div>
-                            <!-- 🌟 text-center 추가됨 -->
-                            <div id="workbook-read-mode" class="w-full px-0 py-1 text-sm text-teal-600 transition min-h-[3rem] whitespace-pre-wrap leading-relaxed text-center"></div>
-                            <div id="workbook-edit-mode" class="hidden mt-2">
-                                <!-- 🌟 text-center 추가됨 -->
-                                <textarea id="daily-workbook" placeholder="오늘의 연습서 내용을 기록해보세요." rows="3" class="w-full px-0 py-2 bg-transparent border-0 border-b border-teal-400 rounded-none text-sm focus:outline-none focus:ring-0 transition resize-none overflow-hidden text-slate-700 min-h-[4rem] text-center" oninput="autoResize(this)"></textarea>
-                                <div class="flex justify-end gap-2 mt-3">
-                                    <button onclick="toggleInlineEdit('workbook', false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition text-sm font-medium">취소</button>
-                                    <button onclick="saveInlineText('workbook')" class="px-4 py-2 rounded-lg bg-teal-600 text-white hover:bg-teal-700 transition text-sm font-medium">저장</button>
-                                </div>
-                            </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <p class="text-base font-medium text-slate-500 whitespace-nowrap" id="daily-progress-text">(달성률:0%)</p>
+                            <!-- 메모 버튼 -->
+                            <button onclick="openQuickMemoModal()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg text-sm font-medium transition flex items-center gap-1.5 border border-indigo-100 shadow-sm">
+                                <i class="fas fa-pen-to-square"></i>메모
+                            </button>
                         </div>
                     </div>
                     
-                    <div class="p-6 flex-1 bg-white" id="daily-habits-container">
-                        <div class="flex flex-col items-center justify-center h-full text-slate-400 text-center" id="empty-habits-msg">
-                            <i class="fas fa-clipboard-list text-4xl mb-3 opacity-50"></i>
-                            <p>등록된 일정이 없습니다.<br>상단의 '설정' 버튼을 눌러 추가해보세요!</p>
+                    <!-- 오늘의 글귀 -->
+                    <div class="mt-4">
+                        <div class="flex items-center justify-between mb-1.5 px-0">
+                            <label class="block text-sm font-bold text-slate-500"><i class="fas fa-quote-left text-slate-300 mr-1"></i>오늘 아침, 힘이 되는 글귀</label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openHistoryListModal('quote')" class="text-sm text-emerald-500 hover:text-emerald-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
+                                <button id="quote-edit-btn" onclick="toggleQuoteEdit(true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
+                            </div>
+                        </div>
+                        <div id="quote-read-mode" class="w-full px-0 py-1 text-sm text-emerald-600 font-medium transition min-h-[3rem] whitespace-pre-wrap leading-relaxed"></div>
+                        <div id="quote-edit-mode" class="hidden mt-2">
+                            <textarea id="daily-quote-textarea" rows="4" placeholder="오늘 하루 나에게 힘이 되는 한마디를 적어보세요." class="w-full px-0 py-2 bg-transparent border-0 border-b border-slate-300 rounded-none text-base focus:outline-none focus:border-blue-500 focus:ring-0 transition resize-none text-slate-700" oninput="autoResize(this)"></textarea>
+                            <div class="flex justify-end gap-2 mt-2">
+                                <button onclick="toggleQuoteEdit(false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition text-sm font-medium">취소</button>
+                                <button onclick="saveQuoteInline()" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition text-sm font-medium">저장</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 연습서 -->
+                    <div class="mt-6 border-t border-slate-200 pt-4">
+                        <div class="flex items-center justify-between mb-1.5 px-0">
+                            <label class="block text-sm font-bold text-slate-500"><i class="fas fa-book-open text-slate-300 mr-1"></i>연습서</label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openHistoryListModal('workbook')" class="text-sm text-teal-500 hover:text-teal-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
+                                <button id="workbook-edit-btn" onclick="toggleInlineEdit('workbook', true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
+                            </div>
+                        </div>
+                        <div id="workbook-read-mode" class="w-full px-0 py-1 text-sm text-teal-600 transition min-h-[3rem] whitespace-pre-wrap leading-relaxed text-center"></div>
+                        <div id="workbook-edit-mode" class="hidden mt-2">
+                            <textarea id="daily-workbook" placeholder="오늘의 연습서 내용을 기록해보세요." rows="3" class="w-full px-0 py-2 bg-transparent border-0 border-b border-teal-400 rounded-none text-sm focus:outline-none focus:ring-0 transition resize-none overflow-hidden text-slate-700 min-h-[4rem] text-center" oninput="autoResize(this)"></textarea>
+                            <div class="flex justify-end gap-2 mt-3">
+                                <button onclick="toggleInlineEdit('workbook', false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition text-sm font-medium">취소</button>
+                                <button onclick="saveInlineText('workbook')" class="px-4 py-2 rounded-lg bg-teal-600 text-white hover:bg-teal-700 transition text-sm font-medium">저장</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-
-                <!-- 메모 (오늘의 주요일정) 영역 -->
-                <div class="p-5 bg-slate-50 border-t border-slate-100 shrink-0">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="block text-sm font-bold text-slate-700 flex items-center gap-2">
-                            <i class="fas fa-calendar-day text-indigo-500"></i>메모 (오늘의 주요일정)
-                        </label>
-                        <div class="flex items-center gap-2">
-                            <button onclick="openMemoHistoryModal()" class="text-sm text-indigo-500 hover:text-indigo-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
-                            <button id="schedule-edit-btn" onclick="toggleInlineEdit('schedule', true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
-                        </div>
-                    </div>
-                    <div id="schedule-read-mode" class="w-full px-0 py-2 text-sm text-black transition min-h-[4rem] whitespace-pre-wrap"></div>
-                    <div id="schedule-edit-mode" class="hidden">
-                        <textarea id="daily-schedule" placeholder="오늘 잊지 말아야 할 중요한 일정이나 할 일을 메모해보세요." rows="3" class="w-full px-0 py-2 bg-transparent border-0 border-b border-indigo-400 rounded-none text-sm focus:outline-none focus:ring-0 transition resize-none overflow-hidden text-slate-700 min-h-[4rem]" oninput="autoResize(this)"></textarea>
-                        <div class="flex justify-end gap-2 mt-3">
-                            <button onclick="toggleInlineEdit('schedule', false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition text-sm font-medium">취소</button>
-                            <button onclick="saveInlineText('schedule')" class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition text-sm font-medium">저장</button>
-                        </div>
+                
+                <!-- 2. 등록된 일정 목록 영역 -> 모바일: 2번째(가운데) / 태블릿: 우측 전체(7칸) -->
+                <div class="p-6 md:p-6 lg:p-8 flex-1 bg-white md:col-span-7 md:col-start-6 md:row-start-1 md:row-span-2" id="daily-habits-container">
+                    <div class="flex flex-col items-center justify-center h-full min-h-[240px] md:min-h-[420px] text-slate-400 text-center" id="empty-habits-msg">
+                        <i class="fas fa-clipboard-list text-4xl mb-3 opacity-50"></i>
+                        <p>등록된 일정이 없습니다.<br>상단의 '설정' 버튼을 눌러 추가해보세요!</p>
                     </div>
                 </div>
 
-                <!-- 감사하기 영역 -->
-                <div class="p-5 bg-white border-t border-slate-100 shrink-0">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="block text-sm font-bold text-slate-700 flex items-center gap-2">
-                            <i class="fas fa-heart text-pink-500"></i>감사하기
-                        </label>
-                        <div class="flex items-center gap-2">
-                            <button onclick="openHistoryListModal('gratitude')" class="text-sm text-pink-500 hover:text-pink-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
-                            <button id="gratitude-edit-btn" onclick="toggleInlineEdit('gratitude', true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
+                <!-- 3. 하단 기록 영역 (메모, 감사하기, 오늘의 소감) -> 모바일: 3번째(맨 아래) / 태블릿: 좌측 하단 -->
+                <div class="flex flex-col shrink-0 md:col-span-5 md:col-start-1 md:row-start-2 md:border-r md:border-slate-200/80 bg-slate-50/50">
+                    <!-- 메모 (오늘의 주요일정) 영역 -->
+                    <div class="p-5 bg-slate-50 border-t border-slate-100 md:border-t-0 shrink-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-sm font-bold text-slate-700 flex items-center gap-2">
+                                <i class="fas fa-calendar-day text-indigo-500"></i>메모 (오늘의 주요일정)
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openMemoHistoryModal()" class="text-sm text-indigo-500 hover:text-indigo-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
+                                <button id="schedule-edit-btn" onclick="toggleInlineEdit('schedule', true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
+                            </div>
+                        </div>
+                        <div id="schedule-read-mode" class="w-full px-0 py-2 text-sm text-black transition min-h-[4rem] whitespace-pre-wrap"></div>
+                        <div id="schedule-edit-mode" class="hidden">
+                            <textarea id="daily-schedule" placeholder="오늘 잊지 말아야 할 중요한 일정이나 할 일을 메모해보세요." rows="3" class="w-full px-0 py-2 bg-transparent border-0 border-b border-indigo-400 rounded-none text-sm focus:outline-none focus:ring-0 transition resize-none overflow-hidden text-slate-700 min-h-[4rem]" oninput="autoResize(this)"></textarea>
+                            <div class="flex justify-end gap-2 mt-3">
+                                <button onclick="toggleInlineEdit('schedule', false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition text-sm font-medium">취소</button>
+                                <button onclick="saveInlineText('schedule')" class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition text-sm font-medium">저장</button>
+                            </div>
                         </div>
                     </div>
-                    <div id="gratitude-read-mode" class="w-full px-0 py-2 text-sm text-blue-600 transition min-h-[4rem] whitespace-pre-wrap"></div>
-                    <div id="gratitude-edit-mode" class="hidden">
-                        <textarea id="daily-gratitude" placeholder="오늘 하루, 사소하더라도 감사했던 일 한 가지를 기록해보세요." rows="3" class="w-full px-0 py-2 bg-transparent border-0 border-b border-pink-400 rounded-none text-sm focus:outline-none focus:ring-0 transition resize-none overflow-hidden text-slate-700 min-h-[4rem]" oninput="autoResize(this)"></textarea>
-                        <div class="flex justify-end gap-2 mt-3">
-                            <button onclick="toggleInlineEdit('gratitude', false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition text-sm font-medium">취소</button>
-                            <button onclick="saveInlineText('gratitude')" class="px-4 py-2 rounded-lg bg-pink-500 text-white hover:bg-pink-600 transition text-sm font-medium">저장</button>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- 오늘의 소감 영역 -->
-                <div class="p-5 bg-slate-50 border-t border-slate-100 shrink-0">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="block text-sm font-bold text-slate-700 flex items-center gap-2">
-                            <i class="fas fa-comment-dots text-blue-500"></i>오늘의 소감
-                        </label>
-                        <div class="flex items-center gap-2">
-                            <button onclick="openHistoryListModal('thought')" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
-                            <button id="thought-edit-btn" onclick="toggleInlineEdit('thought', true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
+                    <!-- 감사하기 영역 -->
+                    <div class="p-5 bg-white border-t border-slate-100 shrink-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-sm font-bold text-slate-700 flex items-center gap-2">
+                                <i class="fas fa-heart text-pink-500"></i>감사하기
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openHistoryListModal('gratitude')" class="text-sm text-pink-500 hover:text-pink-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
+                                <button id="gratitude-edit-btn" onclick="toggleInlineEdit('gratitude', true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
+                            </div>
+                        </div>
+                        <div id="gratitude-read-mode" class="w-full px-0 py-2 text-sm text-blue-600 transition min-h-[4rem] whitespace-pre-wrap"></div>
+                        <div id="gratitude-edit-mode" class="hidden">
+                            <textarea id="daily-gratitude" placeholder="오늘 하루, 사소하더라도 감사했던 일 한 가지를 기록해보세요." rows="3" class="w-full px-0 py-2 bg-transparent border-0 border-b border-pink-400 rounded-none text-sm focus:outline-none focus:ring-0 transition resize-none overflow-hidden text-slate-700 min-h-[4rem]" oninput="autoResize(this)"></textarea>
+                            <div class="flex justify-end gap-2 mt-3">
+                                <button onclick="toggleInlineEdit('gratitude', false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition text-sm font-medium">취소</button>
+                                <button onclick="saveInlineText('gratitude')" class="px-4 py-2 rounded-lg bg-pink-500 text-white hover:bg-pink-600 transition text-sm font-medium">저장</button>
+                            </div>
                         </div>
                     </div>
-                    <div id="thought-read-mode" class="w-full px-0 py-2 text-sm text-orange-600 transition min-h-[4rem] whitespace-pre-wrap"></div>
-                    <div id="thought-edit-mode" class="hidden">
-                        <textarea id="daily-thought" placeholder="오늘 하루를 돌아보며 느낀 점이나 소감을 자유롭게 기록해보세요." rows="3" class="w-full px-0 py-2 bg-transparent border-0 border-b border-blue-400 rounded-none text-sm focus:outline-none focus:ring-0 transition resize-none overflow-hidden text-slate-700 min-h-[4rem]" oninput="autoResize(this)"></textarea>
-                        <div class="flex justify-end gap-2 mt-3">
-                            <button onclick="toggleInlineEdit('thought', false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition text-sm font-medium">취소</button>
-                            <button onclick="saveInlineText('thought')" class="px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition text-sm font-medium">저장</button>
+
+                    <!-- 오늘의 소감 영역 -->
+                    <div class="p-5 bg-slate-50 border-t border-slate-100 shrink-0 flex-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-sm font-bold text-slate-700 flex items-center gap-2">
+                                <i class="fas fa-comment-dots text-blue-500"></i>오늘의 소감
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openHistoryListModal('thought')" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-list-ul mr-1"></i>목록</button>
+                                <button id="thought-edit-btn" onclick="toggleInlineEdit('thought', true)" class="text-sm text-blue-500 hover:text-blue-700 transition font-medium"><i class="fas fa-pen mr-1"></i>수정</button>
+                            </div>
+                        </div>
+                        <div id="thought-read-mode" class="w-full px-0 py-2 text-sm text-orange-600 transition min-h-[4rem] whitespace-pre-wrap"></div>
+                        <div id="thought-edit-mode" class="hidden">
+                            <textarea id="daily-thought" placeholder="오늘 하루를 돌아보며 느낀 점이나 소감을 자유롭게 기록해보세요." rows="3" class="w-full px-0 py-2 bg-transparent border-0 border-b border-blue-400 rounded-none text-sm focus:outline-none focus:ring-0 transition resize-none overflow-hidden text-slate-700 min-h-[4rem]" oninput="autoResize(this)"></textarea>
+                            <div class="flex justify-end gap-2 mt-3">
+                                <button onclick="toggleInlineEdit('thought', false)" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition text-sm font-medium">취소</button>
+                                <button onclick="saveInlineText('thought')" class="px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition text-sm font-medium">저장</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -736,7 +739,6 @@
                 icon = '<i class="fas fa-book-open text-teal-300 mr-2 mt-1 shrink-0"></i>';
             }
 
-            // 날짜 내림차순(최근 날짜가 위로 오게) 정렬
             const dates = Object.keys(dataObj).sort((a, b) => b.localeCompare(a));
             
             if (dates.length === 0) {
@@ -864,12 +866,10 @@
             }
         }
 
-        // 🌟 저장 버튼을 눌러도 이전 글귀와 텍스트가 완전히 동일하면 중복으로 저장하지 않도록 변경
         function saveQuoteInline() {
             const dateStr = formatDateToYYYYMMDD(selectedDate);
             const val = document.getElementById('daily-quote-textarea').value.trim();
             
-            // 저장하려는 날짜(dateStr) 이전의 가장 최근 적용 글귀 찾기
             let prevQuote = '';
             const dates = Object.keys(dailyQuotes).sort();
             for (let i = 0; i < dates.length; i++) {
@@ -880,7 +880,6 @@
             if (val === '') {
                 delete dailyQuotes[dateStr]; 
             } else if (val === prevQuote) {
-                // 수정한 내용이 이전 글귀와 동일하다면 오늘 날짜로 중복해서 새로운 기록을 남기지 않음
                 delete dailyQuotes[dateStr]; 
             } else {
                 dailyQuotes[dateStr] = val;
@@ -1472,7 +1471,7 @@
                 } else {
                     html += `
                                 <div class="mt-2 pl-4 pr-1 pb-1 text-xs text-slate-400">
-                                    <i class="fas fa-info-circle mr-1"></i>상담 일정은 하위 습관을 추가할 수 정습니다.
+                                    <i class="fas fa-info-circle mr-1"></i>상담 일정은 하위 습관을 추가할 수 없습니다.
                                 </div>
                             </div>
                         </div>
