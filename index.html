@@ -98,13 +98,20 @@
                     <h2 class="text-base font-semibold text-slate-800 flex items-center gap-2">
                         <i class="fas fa-cog text-slate-400"></i>습관 관리
                     </h2>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <button onclick="openCustomHolidayModal()" class="text-sm px-3 py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition font-medium whitespace-nowrap border border-green-100">
                             <i class="fas fa-umbrella-beach mr-1"></i>개인 휴일 설정
                         </button>
                         <button onclick="openPeriodicModal()" class="text-sm px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition font-medium whitespace-nowrap border border-blue-100">
                             <i class="fas fa-list-ul mr-1"></i>주기/평일/휴일 모아보기
                         </button>
+                        <button onclick="exportBackupData()" class="text-sm px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg transition font-medium whitespace-nowrap border border-slate-200">
+                            <i class="fas fa-download mr-1"></i>백업
+                        </button>
+                        <button onclick="triggerRestoreData()" class="text-sm px-3 py-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg transition font-medium whitespace-nowrap border border-amber-200">
+                            <i class="fas fa-upload mr-1"></i>복구
+                        </button>
+                        <input type="file" id="restore-file-input" accept=".json,application/json" class="hidden" onchange="handleRestoreFile(event)">
                     </div>
                 </div>
                 
@@ -637,6 +644,96 @@
 
         function autoResize(element) { element.style.height = 'auto'; element.style.height = element.scrollHeight + 'px'; }
         
+        // 데이터 백업 (JSON 다운로드)
+        function exportBackupData() {
+            const backupPayload = {
+                version: '1.0',
+                exportedAt: new Date().toISOString(),
+                customTimes,
+                customHolidays,
+                habits,
+                records,
+                dailyQuotes,
+                dailyWorkbooks,
+                dailyGratitudes,
+                dailyThoughts,
+                dailySchedules
+            };
+
+            const jsonStr = JSON.stringify(backupPayload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const todayStr = formatDateToYYYYMMDD(new Date());
+
+            a.href = url;
+            a.download = `습관트래커_백업_${todayStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 데이터 복구 파일 선택창 열기
+        function triggerRestoreData() {
+            const fileInput = document.getElementById('restore-file-input');
+            fileInput.value = '';
+            fileInput.click();
+        }
+
+        // 백업 JSON 파일 읽기 및 복원 처리
+        function handleRestoreFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+
+                    if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.habits) && typeof parsed.records !== 'object')) {
+                        alert('올바른 습관 트래커 백업 파일이 아닙니다.');
+                        return;
+                    }
+
+                    if (!confirm('현재 저장된 데이터가 백업 파일의 내용으로 덮어씌워집니다.\n정말 복구하시겠습니까?')) {
+                        return;
+                    }
+
+                    if (Array.isArray(parsed.customTimes) && parsed.customTimes.length > 0) {
+                        customTimes = parsed.customTimes.filter(t => t !== 'custom');
+                        if (!customTimes.includes('상담')) customTimes.push('상담');
+                    }
+                    customHolidays = Array.isArray(parsed.customHolidays) ? parsed.customHolidays : [];
+                    habits = Array.isArray(parsed.habits) ? parsed.habits.map(h => {
+                        if (h.frequency && !h.frequencies) {
+                            h.frequencies = [h.frequency];
+                            delete h.frequency;
+                        }
+                        return h;
+                    }) : [];
+                    records = (parsed.records && typeof parsed.records === 'object') ? parsed.records : {};
+                    dailyQuotes = (parsed.dailyQuotes && typeof parsed.dailyQuotes === 'object') ? parsed.dailyQuotes : {};
+                    dailyWorkbooks = (parsed.dailyWorkbooks && typeof parsed.dailyWorkbooks === 'object') ? parsed.dailyWorkbooks : {};
+                    dailyGratitudes = (parsed.dailyGratitudes && typeof parsed.dailyGratitudes === 'object') ? parsed.dailyGratitudes : {};
+                    dailyThoughts = (parsed.dailyThoughts && typeof parsed.dailyThoughts === 'object') ? parsed.dailyThoughts : {};
+                    dailySchedules = (parsed.dailySchedules && typeof parsed.dailySchedules === 'object') ? parsed.dailySchedules : {};
+
+                    saveData();
+                    updateTimeSelects();
+                    checkTimeSelection();
+                    renderManagedHabits();
+                    updateDailyView();
+                    renderCalendar();
+
+                    alert('백업 데이터가 성공적으로 복구되었습니다.');
+                } catch (err) {
+                    alert('백업 파일을 읽는 중 오류가 발생했습니다. 파일 형식을 확인해주세요.');
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
         function getEffectiveQuote(targetDateStr) {
             const dates = Object.keys(dailyQuotes).sort();
             let effectiveQuote = '';
