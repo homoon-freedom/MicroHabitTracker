@@ -64,34 +64,40 @@
 <body class="text-slate-800 antialiased min-h-screen p-2 md:p-6 lg:p-8">
 
     <div class="max-w-7xl mx-auto">
-        <header class="mb-4 text-center md:text-left flex flex-col md:flex-row md:items-center justify-between">
+        <header class="mb-4 flex flex-col gap-3">
             <div>
-                <h1 class="text-3xl font-bold text-slate-900 tracking-tight"><i class="fas fa-layer-group text-blue-500 mr-2"></i>계층형 작은 습관 트래커</h1>
-                <p class="text-slate-500 mt-2">상위 습관을 달성하고 하위 습관을 이어나가 보세요.</p>
+                <h1 class="text-3xl font-bold text-slate-900 tracking-tight text-center md:text-left">
+                    <i class="fas fa-layer-group text-blue-500 mr-2"></i>계층형 작은 습관 트래커
+                </h1>
             </div>
-            <div class="mt-4 md:mt-0 flex flex-wrap items-center justify-center gap-2">
-                <!-- 설정 버튼 -->
-                <button onclick="toggleHabitManager()" id="toggle-manager-btn" class="px-4 py-2 bg-slate-800 text-white rounded-full shadow-sm hover:bg-slate-700 transition flex items-center justify-center gap-2 text-sm font-medium box-border h-[38px]">
-                    <i id="toggle-manager-icon" class="fas fa-cog"></i>
-                    <span id="toggle-manager-text">설정</span>
-                </button>
-                
-                <!-- 날짜 이동 컨트롤 및 우측 '오늘' 버튼 -->
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- 좌측: 달력 날짜 이동 컨트롤 -->
+                <div class="flex items-center bg-white rounded-full shadow-sm border border-slate-200 px-2 box-border h-[38px]">
+                    <button onclick="changeSelectedDate(-1)" class="p-1.5 rounded-full hover:bg-slate-100 transition text-slate-600 flex items-center justify-center" title="어제로 이동" aria-label="어제로 이동">
+                        <i class="fas fa-chevron-left text-xs"></i>
+                    </button>
+                    <button onclick="openCalendarModal()" class="px-3 py-1 inline-flex items-center gap-2 cursor-pointer hover:bg-slate-50 transition">
+                        <i class="far fa-calendar-check text-blue-500"></i>
+                        <span id="today-display" class="font-medium text-slate-700 text-sm"></span>
+                    </button>
+                    <button onclick="changeSelectedDate(1)" class="p-1.5 rounded-full hover:bg-slate-100 transition text-slate-600 flex items-center justify-center" title="내일로 이동" aria-label="내일로 이동">
+                        <i class="fas fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- 우측: 오늘, 설정, 메모 (아이콘만 표시) -->
                 <div class="flex items-center gap-2">
-                    <div class="flex items-center bg-white rounded-full shadow-sm border border-slate-200 px-2 box-border h-[38px]">
-                        <button onclick="changeSelectedDate(-1)" class="p-1.5 rounded-full hover:bg-slate-100 transition text-slate-600 flex items-center justify-center" title="어제로 이동">
-                            <i class="fas fa-chevron-left text-xs"></i>
-                        </button>
-                        <button onclick="openCalendarModal()" class="px-3 py-1 inline-flex items-center gap-2 cursor-pointer hover:bg-slate-50 transition">
-                            <i class="far fa-calendar-check text-blue-500"></i>
-                            <span id="today-display" class="font-medium text-slate-700 text-sm"></span>
-                        </button>
-                        <button onclick="changeSelectedDate(1)" class="p-1.5 rounded-full hover:bg-slate-100 transition text-slate-600 flex items-center justify-center" title="내일로 이동">
-                            <i class="fas fa-chevron-right text-xs"></i>
-                        </button>
-                    </div>
-                    <button onclick="goToToday()" class="px-3.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-full shadow-sm text-sm font-medium text-slate-700 transition flex items-center justify-center box-border h-[38px]">
-                        오늘
+                    <button onclick="goToToday()" class="w-[38px] h-[38px] bg-white hover:bg-slate-50 border border-slate-200 rounded-full shadow-sm text-slate-700 transition flex items-center justify-center box-border" title="오늘" aria-label="오늘">
+                        <i class="fas fa-calendar-day text-sm"></i>
+                    </button>
+
+                    <button onclick="toggleHabitManager()" id="toggle-manager-btn" class="w-[38px] h-[38px] bg-slate-800 text-white rounded-full shadow-sm hover:bg-slate-700 transition flex items-center justify-center box-border" title="설정" aria-label="설정" aria-pressed="false">
+                        <i id="toggle-manager-icon" class="fas fa-cog text-sm"></i>
+                    </button>
+
+                    <button onclick="openQuickMemoModal()" class="w-[38px] h-[38px] bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-full transition flex items-center justify-center border border-indigo-100 shadow-sm box-border" title="메모" aria-label="메모">
+                        <i class="fas fa-pen-to-square text-sm"></i>
                     </button>
                 </div>
             </div>
@@ -235,21 +241,13 @@
             <!-- 메인 트래킹 영역: 모바일은 세로 1열(상단-일정-하단), 태블릿(md 이상)은 좌측 5칸(상단+하단) / 우측 7칸(등록된 일정) -->
             <div id="col-tracking" class="lg:col-span-12 max-w-3xl md:max-w-none w-full mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col md:grid md:grid-cols-12 md:grid-rows-[auto_1fr] overflow-hidden transition-all duration-300">
                 
-                <!-- 1. 상단 영역 (날짜, 달성률, 메모버튼, 오늘의 글귀, 연습서) -> 모바일: 1번째 / 태블릿: 좌측 상단 -->
+                <!-- 1. 상단 영역 (달성률, 오늘의 글귀, 연습서) -> 모바일: 1번째 / 태블릿: 좌측 상단 -->
                 <div class="p-6 md:p-5 lg:p-6 bg-slate-50 border-b border-slate-100 shrink-0 md:col-span-5 md:col-start-1 md:row-start-1 md:border-r md:border-slate-200/80">
-                    <div class="flex flex-wrap items-center justify-between mb-2 gap-2">
-                        <h2 class="text-lg font-medium text-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0">
+                    <div class="flex items-center justify-between mb-2 gap-2">
+                        <h2 class="text-lg font-medium text-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0">
                             <i class="fas fa-tasks text-blue-500"></i>
-                            <span id="selected-date-title"></span>
+                            <span id="daily-progress-text">(달성률:0%)</span>
                         </h2>
-                        
-                        <div class="flex items-center gap-3 shrink-0">
-                            <p class="text-base font-medium text-slate-500 whitespace-nowrap" id="daily-progress-text">(달성률:0%)</p>
-                            <!-- 메모 버튼 -->
-                            <button onclick="openQuickMemoModal()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg text-sm font-medium transition flex items-center gap-1.5 border border-indigo-100 shadow-sm">
-                                <i class="fas fa-pen-to-square"></i>메모
-                            </button>
-                        </div>
                     </div>
                     
                     <!-- 오늘의 글귀 -->
@@ -494,6 +492,12 @@
             <label class="block text-xs text-slate-500 mb-1 ml-1">이름</label>
             <input type="text" id="edit-habit-input" class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 mb-4 text-base">
             
+            <!-- 상위 습관 시간대(오전~상담 등) 수정 영역 -->
+            <div id="edit-time-section" class="hidden mb-4">
+                <label class="block text-xs text-slate-500 mb-1 ml-1">시간대</label>
+                <select id="edit-habit-time-select" onchange="onEditTimeChange()" class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-base bg-white text-slate-700"></select>
+            </div>
+
             <div id="edit-frequency-section" class="hidden mb-4 border-b border-slate-100 pb-4">
                 <div class="flex flex-col gap-2 p-3 bg-slate-50 border border-slate-200 rounded-lg text-sm">
                     <span class="text-xs font-bold text-slate-500">습관 주기 (중복 선택 가능)</span>
@@ -1130,14 +1134,20 @@
         function toggleHabitManager() {
             isManagerVisible = !isManagerVisible;
             const colManager = document.getElementById('col-manager');
+            const toggleBtn = document.getElementById('toggle-manager-btn');
             const toggleIcon = document.getElementById('toggle-manager-icon');
-            const toggleText = document.getElementById('toggle-manager-text');
             if (isManagerVisible) {
                 colManager.classList.remove('hidden'); colManager.classList.add('flex');
-                toggleText.innerText = '설정 닫기'; toggleIcon.className = 'fas fa-times';
+                toggleBtn.setAttribute('aria-pressed', 'true');
+                toggleBtn.title = '설정 닫기';
+                toggleBtn.setAttribute('aria-label', '설정 닫기');
+                toggleIcon.className = 'fas fa-times text-sm';
             } else {
                 colManager.classList.add('hidden'); colManager.classList.remove('flex');
-                toggleText.innerText = '설정'; toggleIcon.className = 'fas fa-cog';
+                toggleBtn.setAttribute('aria-pressed', 'false');
+                toggleBtn.title = '설정';
+                toggleBtn.setAttribute('aria-label', '설정');
+                toggleIcon.className = 'fas fa-cog text-sm';
             }
         }
 
@@ -1322,9 +1332,68 @@
             saveData(); renderManagedHabits(); updateDailyView();
         }
 
+        function populateEditTimeSelect(selectedTime) {
+            const select = document.getElementById('edit-habit-time-select');
+            const times = customTimes.includes(selectedTime) ? customTimes : [...customTimes, selectedTime];
+            select.innerHTML = times.map(t => `<option value="${t}">${t}</option>`).join('');
+            select.value = selectedTime;
+        }
+
+        function toggleEditFreqPanelsByTime(timeValue, habit = null) {
+            const freqSection = document.getElementById('edit-frequency-section');
+            const counselingSection = document.getElementById('edit-counseling-section');
+
+            if (timeValue === '상담') {
+                freqSection.classList.add('hidden');
+                counselingSection.classList.remove('hidden');
+
+                const dayFreq = habit && Array.isArray(habit.frequencies)
+                    ? habit.frequencies.find(f => f.type === 'dayOfWeek')
+                    : null;
+                const targetDay = dayFreq ? String(dayFreq.value) : '4';
+                const radio = document.querySelector(`input[name="edit-counseling-day"][value="${targetDay}"]`);
+                if (radio) radio.checked = true;
+            } else {
+                counselingSection.classList.add('hidden');
+                freqSection.classList.remove('hidden');
+
+                document.querySelectorAll('input[name="edit-freq"]').forEach(cb => {
+                    cb.checked = false;
+                    toggleFreq(cb, 'edit');
+                });
+                ['days', 'weeks', 'months'].forEach(type => {
+                    const el = document.getElementById(`edit-freq-${type}-val`);
+                    if (el) el.value = '';
+                });
+
+                const freqs = (habit && habit.time !== '상담' && Array.isArray(habit.frequencies) && habit.frequencies.length > 0)
+                    ? habit.frequencies
+                    : [{ type: 'daily', value: 1 }];
+
+                freqs.forEach(f => {
+                    const cb = document.querySelector(`input[name="edit-freq"][value="${f.type}"]`);
+                    if (cb) {
+                        cb.checked = true;
+                        toggleFreq(cb, 'edit');
+                        if (['days', 'weeks', 'months'].includes(f.type)) {
+                            document.getElementById(`edit-freq-${f.type}-val`).value = f.value;
+                        }
+                    }
+                });
+            }
+        }
+
+        function onEditTimeChange() {
+            if (editTarget.parentId) return;
+            const parent = habits.find(h => h.id === editTarget.id);
+            const nextTime = document.getElementById('edit-habit-time-select').value;
+            toggleEditFreqPanelsByTime(nextTime, parent);
+        }
+
         function openEditModal(id, parentId = null, currentName) {
             editTarget = { id, parentId };
             const nameInput = document.getElementById('edit-habit-input'); 
+            const timeSection = document.getElementById('edit-time-section');
             const freqSection = document.getElementById('edit-frequency-section');
             const counselingSection = document.getElementById('edit-counseling-section');
             const datesContainer = document.getElementById('edit-periodic-dates');
@@ -1335,37 +1404,26 @@
             if (!parentId) {
                 const parent = habits.find(h => h.id === id);
                 if (parent) {
-                    datesContainer.classList.remove('hidden');
-                    startInput.value = parent.startDate || ''; endInput.value = parent.endDate || '';
-                    
-                    if (parent.time === '상담') {
-                        freqSection.classList.add('hidden');
-                        counselingSection.classList.remove('hidden');
-                        const dayFreq = (parent.frequencies || []).find(f => f.type === 'dayOfWeek');
-                        if (dayFreq) {
-                            const radio = document.querySelector(`input[name="edit-counseling-day"][value="${dayFreq.value}"]`);
-                            if(radio) radio.checked = true;
-                        }
-                    } else {
-                        counselingSection.classList.add('hidden');
-                        freqSection.classList.remove('hidden'); 
-                        document.querySelectorAll('input[name="edit-freq"]').forEach(cb => { cb.checked = false; toggleFreq(cb, 'edit'); });
-                        ['days', 'weeks', 'months'].forEach(type => document.getElementById(`edit-freq-${type}-val`).value = '');
+                    timeSection.classList.remove('hidden');
+                    populateEditTimeSelect(parent.time);
 
-                        const freqs = parent.frequencies || [{type:'daily', value:1}];
-                        freqs.forEach(f => {
-                            const cb = document.querySelector(`input[name="edit-freq"][value="${f.type}"]`);
-                            if(cb) {
-                                cb.checked = true;
-                                toggleFreq(cb, 'edit');
-                                if (['days', 'weeks', 'months'].includes(f.type)) {
-                                    document.getElementById(`edit-freq-${f.type}-val`).value = f.value;
-                                }
-                            }
-                        });
-                    }
-                } else { freqSection.classList.add('hidden'); counselingSection.classList.add('hidden'); datesContainer.classList.add('hidden'); }
-            } else { freqSection.classList.add('hidden'); counselingSection.classList.add('hidden'); datesContainer.classList.add('hidden'); }
+                    datesContainer.classList.remove('hidden');
+                    startInput.value = parent.startDate || '';
+                    endInput.value = parent.endDate || '';
+                    
+                    toggleEditFreqPanelsByTime(parent.time, parent);
+                } else {
+                    timeSection.classList.add('hidden');
+                    freqSection.classList.add('hidden');
+                    counselingSection.classList.add('hidden');
+                    datesContainer.classList.add('hidden');
+                }
+            } else {
+                timeSection.classList.add('hidden');
+                freqSection.classList.add('hidden');
+                counselingSection.classList.add('hidden');
+                datesContainer.classList.add('hidden');
+            }
             document.getElementById('edit-modal').classList.remove('hidden'); nameInput.focus();
         }
         function closeEditModal() { document.getElementById('edit-modal').classList.add('hidden'); editTarget = { id: null, parentId: null }; }
@@ -1379,19 +1437,21 @@
             } else {
                 const parent = habits.find(h => h.id === editTarget.id);
                 if (parent) {
+                    const nextTime = document.getElementById('edit-habit-time-select').value || parent.time;
                     parent.name = newName;
+                    parent.time = nextTime;
                     parent.startDate = document.getElementById('edit-habit-start-date').value || parent.startDate; 
                     parent.endDate = document.getElementById('edit-habit-end-date').value || null;
                     
                     let freqs = [];
-                    if (parent.time === '상담') {
+                    if (nextTime === '상담') {
                         const checkedDay = document.querySelector('input[name="edit-counseling-day"]:checked');
-                        if (checkedDay) freqs.push({ type: 'dayOfWeek', value: parseInt(checkedDay.value) });
+                        if (checkedDay) freqs.push({ type: 'dayOfWeek', value: parseInt(checkedDay.value, 10) });
                     } else {
                         document.querySelectorAll('input[name="edit-freq"]:checked').forEach(cb => {
                             let val = 1;
                             if (['days', 'weeks', 'months'].includes(cb.value)) {
-                                val = parseInt(document.getElementById(`edit-freq-${cb.value}-val`).value) || 1;
+                                val = parseInt(document.getElementById(`edit-freq-${cb.value}-val`).value, 10) || 1;
                             }
                             freqs.push({ type: cb.value, value: val });
                         });
@@ -1716,7 +1776,6 @@
 
         function updateDailyView() {
             const dateStr = formatDateToYYYYMMDD(selectedDate);
-            document.getElementById('selected-date-title').innerText = formatDisplayDate(selectedDate);
             document.getElementById('today-display').innerText = formatDisplayDate(selectedDate);
             
             // 힘이 되는 글귀 처리
